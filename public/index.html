@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SILVER HUB — WhatsApp Bot Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#eef2f6;min-height:100vh;padding:14px 12px 90px;background:radial-gradient(circle at 86% 6%,rgba(16,185,129,.2),transparent 30%),radial-gradient(circle at 10% 92%,rgba(212,175,55,.1),transparent 36%),linear-gradient(180deg,#030605,#07100c 48%,#020403);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:26px 26px;opacity:.5}
+.wrap{position:relative;z-index:1;max-width:1050px;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;background:rgba(12,18,16,.8);border:1px solid rgba(255,255,255,.14);font-size:11.5px;color:#d7e0ea}
+.dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#e2e8f0;font-weight:700;font-size:12px;cursor:pointer}
+.nav button.active{background:linear-gradient(135deg,#10b981,#059669);color:#04100b;border-color:transparent}
+.hero{text-align:center;margin:10px 0 22px}
+.brand{font-size:34px;font-weight:900;letter-spacing:2px;background:linear-gradient(180deg,#fff,#e2e8f0 38%,#7c8797 54%,#f8fafc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 14px;border-radius:999px;background:rgba(12,18,16,.82);border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:800;color:#f1f5f9}
+.tag{margin-top:10px;font-size:13px;color:#9fb0c5;line-height:1.55}
+.section{display:none}
+.section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.card{background:rgba(16,22,20,.78);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.bot-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.bot-logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#cbd5e1 35%,#64748b 75%,#1e293b);color:#08100c;font-weight:900;font-size:18px;overflow:hidden;flex-shrink:0}
+.bot-logo img{width:100%;height:100%;object-fit:cover}
+.bot-name{font-size:17px;font-weight:900;color:#f8fafc}
+.bot-desc{font-size:12px;color:#94a3b8;line-height:1.45;margin:6px 0 10px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px}
+.badge.green{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(52,211,153,.4)}
+.badge.amber{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(251,191,36,.35)}
+.badge.red{background:rgba(239,68,68,.16);color:#f87171;border:1px solid rgba(248,113,113,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:11px;font-size:12.5px;font-weight:800;cursor:pointer;border:0;text-decoration:none}
+.btn-silver{background:linear-gradient(135deg,#fff,#cbd5e1 35%,#64748b 55%,#e2e8f0 78%,#94a3b8);color:#05100b}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#04100b}
+.btn-dark{background:rgba(255,255,255,.06);color:#dbe4ee;border:1px solid rgba(255,255,255,.16)}
+.btn-red{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn-row .btn{flex:1;min-width:110px}
+.input,select{width:100%;padding:10px 12px;margin:5px 0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#060b09;color:#f8fafc;font-size:13px;outline:none}
+.label{font-size:11.5px;color:#9fb0c5;font-weight:700;margin-bottom:2px;display:block}
+.modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal-box{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#0b1210;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px;color:#e2e8f0;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.modal-box h3{font-size:17px;color:#34d399;margin-bottom:8px}
+.code-big{font-size:26px;font-weight:900;letter-spacing:4px;text-align:center;padding:12px;border-radius:12px;background:rgba(16,185,129,.12);border:1px dashed rgba(52,211,153,.6);color:#ecfdf5;margin:10px 0}
+.sess-card{background:rgba(15,21,19,.78);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:10px}
+.sess-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sess-id{font-family:monospace;font-weight:900;color:#f5d061;font-size:13px}
+.small{font-size:11px;color:#94a3b8}
+.wa-fab{position:fixed;right:14px;bottom:14px;z-index:99999;width:52px;height:52px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 18px rgba(37,211,102,.4);text-decoration:none}
+.wa-fab svg{width:28px;height:28px;fill:#fff}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.tabs button{padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#cbd5e1;font-weight:700;font-size:12px;cursor:pointer}
+.tabs button.active{background:#10b981;color:#04100b;border-color:transparent}
+pre{background:#050807;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;font-size:11px;overflow:auto;white-space:pre-wrap;color:#a7f3d0}
+footer{text-align:center;margin-top:24px;font-size:11px;color:#7f8ea3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="pill">🌐 SILVER HUB <span style="color:#34d399">SaaS</span></div>
+    <div class="nav" id="navBar">
+      <button data-view="home" class="active">Home</button>
+      <button data-view="dashboard" id="navDash" style="display:none">Dashboard</button>
+      <button data-view="admin" id="navAdmin" style="display:none">Admin</button>
+      <button data-view="auth" id="navAuth">Login / Register</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="section active" id="view-home">
+    <div class="hero">
+      <div class="brand">SILVER HUB</div>
+      <div class="sub">🤖 WhatsApp Bot Platform</div>
+      <div class="tag">Register, pair your number, get your Session ID, and deploy.<br/>Fast, secure &amp; reliable — Powered by Silvester Tech 🇹🇿</div>
+    </div>
+    <div class="grid" id="botsGrid"></div>
+  </div>
+
+  <!-- AUTH -->
+  <div class="section" id="view-auth">
+    <div class="card" style="max-width:420px;margin:20px auto">
+      <div class="tabs">
+        <button id="tabLogin" class="active">Login</button>
+        <button id="tabRegister">Register</button>
+      </div>
+      <div id="loginBox">
+        <label class="label">Email / Username / Phone</label>
+        <input class="input" id="loginId" placeholder="email au username"/>
+        <label class="label">Password</label>
+        <input class="input" id="loginPass" type="password" placeholder="password"/>
+        <button class="btn btn-green" style="width:100%" id="btnLogin">Login</button>
+      </div>
+      <div id="registerBox" style="display:none">
+        <label class="label">Username</label>
+        <input class="input" id="regUser" placeholder="mfano silvester"/>
+        <label class="label">Email</label>
+        <input class="input" id="regEmail" type="email" placeholder="email yako"/>
+        <label class="label">Phone (optional)</label>
+        <input class="input" id="regPhone" placeholder="2557XXXXXXXX"/>
+        <label class="label">Password</label>
+        <input class="input" id="regPass" type="password" placeholder="password"/>
+        <button class="btn btn-green" style="width:100%" id="btnRegister">Create Account</button>
+      </div>
+      <div id="authMsg" class="small" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="section" id="view-dashboard">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:19px;font-weight:900" id="dashUser">User</div>
+          <div class="small" id="dashEmail">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Coins Balance</div>
+          <div style="font-size:22px;font-weight:900;color:#f5d061" id="dashCoins">0</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-green" id="btnNewPair">🔗 Pair New Number</button>
+        <button class="btn btn-dark" id="btnRefreshSessions">🔄 Refresh Sessions</button>
+        <button class="btn btn-dark" id="btnLogout">🚪 Logout</button>
+      </div>
+    </div>
+    <div id="sessionsList" style="margin-top:14px"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="section" id="view-admin">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div><div style="font-size:19px;font-weight:900;color:#34d399">🛡️ Admin Panel</div><div class="small">Only silvestarchisunga@gmail.com</div></div>
+        <button class="btn btn-dark" id="btnAdminRefresh">🔄 Refresh</button>
+      </div>
+      <div class="tabs">
+        <button data-atab="coins" class="active">Gift Coins</button>
+        <button data-atab="users">Users</button>
+        <button data-atab="bots">Bots</button>
+        <button data-atab="sessions">Sessions</button>
+        <button data-atab="settings">Settings</button>
+      </div>
+
+      <div id="atab-coins">
+        <label class="label">Username ya mtumiaji</label>
+        <input class="input" id="giftUser" placeholder="username"/>
+        <label class="label">Coins (weka negative kutoa)</label>
+        <input class="input" id="giftAmt" type="number" placeholder="mfano 100"/>
+        <label class="label">Note</label>
+        <input class="input" id="giftNote" placeholder="bonus / reward"/>
+        <button class="btn btn-green" id="btnGift">Send Coins</button>
+        <div id="giftMsg" class="small" style="margin-top:8px"></div>
+      </div>
+
+      <div id="atab-users" style="display:none">
+        <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px" id="usersTable"></table></div>
+      </div>
+
+      <div id="atab-bots" style="display:none">
+        <label class="label">Slug (mfano jamali-md)</label><input class="input" id="bSlug"/>
+        <label class="label">Name</label><input class="input" id="bName"/>
+        <label class="label">Description</label><input class="input" id="bDesc"/>
+        <label class="label">Logo URL</label><input class="input" id="bLogo"/>
+        <label class="label">Port (mfano 8001)</label><input class="input" id="bPort" type="number"/>
+        <label class="label">Price Coins (0 = Free)</label><input class="input" id="bPrice" type="number" value="0"/>
+        <label class="label">Session TTL Hours</label><input class="input" id="bTtl" type="number" value="24"/>
+        <button class="btn btn-green" id="btnSaveBot">Save Bot</button>
+        <div id="botMsg" class="small" style="margin-top:8px"></div>
+        <div id="botsAdminList" style="margin-top:12px"></div>
+      </div>
+
+      <div id="atab-sessions" style="display:none">
+        <div id="adminSessions"></div>
+      </div>
+
+      <div id="atab-settings" style="display:none">
+        <label class="label">Default Session TTL (Hours)</label><input class="input" id="stTtl" type="number"/>
+        <label class="label">Session Price Coins</label><input class="input" id="stSessionPrice" type="number"/>
+        <label class="label">Redeploy Price Coins</label><input class="input" id="stRedeployPrice" type="number"/>
+        <label class="label">Renew Price Coins</label><input class="input" id="stRenewPrice" type="number"/>
+        <button class="btn btn-green" id="btnSaveSettings">Save Settings</button>
+        <div id="settingsMsg" class="small" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>SILVER HUB © 2026 — Silvester Tech 🇹🇿</footer>
+</div>
+
+<!-- PAIR MODAL -->
+<div class="modal" id="pairModal">
+  <div class="modal-box">
+    <h3>🔗 Pair WhatsApp Number</h3>
+    <label class="label">Chagua Bot</label>
+    <select class="input" id="pairBot"></select>
+    <label class="label">Namba ya WhatsApp (bila +)</label>
+    <input class="input" id="pairPhone" placeholder="2557XXXXXXXX"/>
+    <button class="btn btn-silver" style="width:100%" id="btnGetCode">Get Pairing Code</button>
+    <div id="pairResult" style="margin-top:10px"></div>
+    <button class="btn btn-dark" style="width:100%;margin-top:10px" id="closePair">Close</button>
+  </div>
+</div>
+
+<!-- SESSION DETAIL MODAL -->
+<div class="modal" id="sessModal">
+  <div class="modal-box">
+    <h3>🔑 Session ID</h3>
+    <div id="sessModalBody"></div>
+    <button class="btn btn-dark" style="width:100%;margin-top:10px" id="closeSess">Close</button>
+  </div>
+</div>
+
+<a class="wa-fab" href="https://wa.me/255745555542" target="_blank" title="WhatsApp Support">
+  <svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.3.7 4.4 1.8 6.3L4 29l7.9-1.7c1.8 1 3.9 1.6 6.1 1.6h.1c6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.9 0-3.7-.5-5.2-1.4l-.4-.2-4.7 1 1-4.6-.3-.4c-1-1.6-1.6-3.5-1.6-5.5 0-5.5 4.5-10 10-10s10 4.5 10 10-4.4 11.1-8.8 11.1zm5.5-7.5c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.7.1-.2.3-.4.4-.6.1-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.8 5.1.8.3 1.5.5 2 .6.8.3 1.6.2 2.2.1.7-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg>
+</a>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const ADMIN_EMAIL = 'silvestarchisunga@gmail.com';
+  let token = localStorage.getItem('sh_token') || '';
+  let currentUser = null;
+  let publicBots = [];
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  async function api(url, opts={}){
+    const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const r = await fetch(url, Object.assign({}, opts, { headers }));
+    const data = await r.json().catch(()=>({error:'Invalid JSON'}));
+    if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+    return data;
+  }
+  function showView(name){
+    $$('.section').forEach(el => el.classList.remove('active'));
+    const el = $('#view-' + name);
+    if (el) el.classList.add('active');
+    $$('#navBar button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  }
+  $$('#navBar button').forEach(b => b.onclick = () => {
+    const v = b.dataset.view;
+    if (v === 'dashboard' && !currentUser) return showView('auth');
+    showView(v);
+    if (v === 'dashboard') loadDashboard();
+    if (v === 'admin') loadAdmin();
+  });
+
+  // Auth tabs
+  $('#tabLogin').onclick = () => { $('#tabLogin').classList.add('active'); $('#tabRegister').classList.remove('active'); $('#loginBox').style.display='block'; $('#registerBox').style.display='none'; };
+  $('#tabRegister').onclick = () => { $('#tabRegister').classList.add('active'); $('#tabLogin').classList.remove('active'); $('#registerBox').style.display='block'; $('#loginBox').style.display='none'; };
+
+  async function loadPublic(){
+    const r = await fetch('/api/public/bots');
+    const d = await r.json();
+    publicBots = d.bots || [];
+    const grid = $('#botsGrid');
+    grid.innerHTML = '';
+    publicBots.forEach(b => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="bot-head">
+          <div class="bot-logo">${b.logo ? `<img src="${esc(b.logo)}"/>` : esc((b.name||'B').charAt(0))}</div>
+          <div><div class="bot-name">${esc(b.name)}</div><div class="small">/${esc(b.slug)} • Port ${esc(b.port)}</div></div>
+        </div>
+        <div class="bot-desc">${esc(b.description || 'WhatsApp Bot')}</div>
+        <div><span class="badge ${b.priceCoins>0?'amber':'green'}">${b.priceCoins>0?b.priceCoins+' Coins':'FREE'}</span> <span class="badge green">TTL ${b.sessionTtlHours}h</span></div>
+        <div class="btn-row">
+          <button class="btn btn-silver" data-pair="${esc(b.slug)}">🔗 Pair Now</button>
+          <a class="btn btn-dark" href="/go/${encodeURIComponent(b.slug)}" target="_blank">🖥️ Pairing Page</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    $$('[data-pair]').forEach(btn => btn.onclick = () => openPairModal(btn.dataset.pair));
+  }
+
+  function openPairModal(slug){
+    if (!currentUser) { showView('auth'); return; }
+    const sel = $('#pairBot');
+    sel.innerHTML = publicBots.map(b=>`<option value="${esc(b.slug)}">${esc(b.name)} (${b.priceCoins>0?b.priceCoins+' coins':'FREE'})</option>`).join('');
+    if (slug) sel.value = slug;
+    $('#pairResult').innerHTML = '';
+    $('#pairModal').classList.add('open');
+  }
+  $('#closePair').onclick = () => $('#pairModal').classList.remove('open');
+  $('#closeSess').onclick = () => $('#sessModal').classList.remove('open');
+  $('#btnNewPair').onclick = () => openPairModal();
+  $('#btnGetCode').onclick = async () => {
+    const botSlug = $('#pairBot').value;
+    const phoneNumber = $('#pairPhone').value.trim();
+    const out = $('#pairResult');
+    if (!phoneNumber) { out.innerHTML = '<div class="small" style="color:#f87171">Weka namba kwanza.</div>'; return; }
+    out.innerHTML = '<div class="small">Inatafuta pairing code...</div>';
+    try {
+      const d = await api('/api/user/pair', { method:'POST', body: JSON.stringify({ botSlug, phoneNumber }) });
+      out.innerHTML = `
+        <div class="small">Pairing Code yako:</div>
+        <div class="code-big">${esc(d.pairingCode)}</div>
+        <div class="small">Session ID: <b style="color:#f5d061">${esc(d.sessionId)}</b></div>
+        <div class="small">Inaisha: ${new Date(d.expiresAt).toLocaleString()}</div>
+        <div style="margin-top:8px;padding:8px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.4);font-size:11.5px">
+          ${esc(d.message || '')}<br/>
+          <a href="${esc(d.autoFollowChannelUrl)}" target="_blank" style="color:#34d399;font-weight:800">📢 Channel yetu (utafuata kiotomatiki)</a>
+        </div>
+        <button class="btn btn-green" style="width:100%;margin-top:8px" id="btnMarkLinked">✅ Nime-link / Weka Active</button>
+      `;
+      $('#btnMarkLinked').onclick = async () => {
+        try {
+          await api('/api/user/sessions/' + encodeURIComponent(d.sessionId) + '/activate', { method:'POST' });
+          out.innerHTML += '<div class="small" style="color:#34d399;margin-top:6px">✅ Session imewekwa ACTIVE na Channel imefuatwa!</div>';
+          loadDashboard();
+        } catch(e) { out.innerHTML += '<div class="small" style="color:#f87171">❌ ' + esc(e.message) + '</div>'; }
+      };
+      loadDashboard();
+    } catch(e) {
+      out.innerHTML = '<div class="small" style="color:#f87171">❌ ' + esc(e.message) + '</div>';
+    }
+  };
+
+  async function loadDashboard(){
+    if (!currentUser) return;
+    try {
+      const me = await api('/api/auth/me');
+      currentUser = me.user;
+      $('#dashUser').textContent = '@' + currentUser.username;
+      $('#dashEmail').textContent = currentUser.email;
+      $('#dashCoins').textContent = currentUser.coins;
+      const d = await api('/api/user/sessions');
+      const list = $('#sessionsList');
+      list.innerHTML = '';
+      if (!d.sessions.length) {
+        list.innerHTML = '<div class="card"><div class="small">Huna sessions bado. Bonyeza “Pair New Number”.</div></div>';
+        return;
+      }
+      d.sessions.forEach(s => {
+        const expired = s.status === 'expired' || new Date(s.expiresAt) <= new Date();
+        const badgeClass = s.status === 'active' ? 'green' : expired ? 'red' : s.status === 'revoked' ? 'red' : 'amber';
+        const card = document.createElement('div');
+        card.className = 'sess-card';
+        card.innerHTML = `
+          <div class="sess-top">
+            <div><span class="sess-id">${esc(s.sessionId)}</span><div class="small">${esc(s.botSlug)} • ${esc(s.phoneNumber)}</div></div>
+            <span class="badge ${badgeClass}">${expired ? 'EXPIRED' : esc(s.status.toUpperCase())}</span>
+          </div>
+          <div class="small" style="margin-top:6px">Expires: <b>${new Date(s.expiresAt).toLocaleString()}</b></div>
+          <div class="small">Channel followed: ${s.followedChannel ? '✅ Yes' : '⏳ Pending'}</div>
+          <div class="btn-row">
+            <button class="btn btn-silver" data-act="getid" data-id="${esc(s.sessionId)}">🔑 Get Session ID</button>
+            <button class="btn btn-green" data-act="redeploy" data-id="${esc(s.sessionId)}">🚀 Redeploy</button>
+            <button class="btn btn-dark" data-act="renew" data-id="${esc(s.sessionId)}">🔄 Renew</button>
+            <button class="btn btn-red" data-act="revoke" data-id="${esc(s.sessionId)}">🗑️ Revoke</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+      $$('#sessionsList [data-act]').forEach(btn => btn.onclick = () => handleSessionAction(btn.dataset.act, btn.dataset.id));
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  async function handleSessionAction(act, id){
+    try {
+      if (act === 'revoke') {
+        if (!confirm('Revoke session ' + id + '?')) return;
+        await api('/api/user/sessions/' + encodeURIComponent(id), { method:'DELETE' });
+        loadDashboard();
+        return;
+      }
+      if (act === 'renew') {
+        const d = await api('/api/user/sessions/' + encodeURIComponent(id) + '/renew', { method:'POST' });
+        alert('Session renewed. New expiry: ' + new Date(d.expiresAt).toLocaleString());
+        loadDashboard();
+        return;
+      }
+      if (act === 'redeploy') {
+        const d = await api('/api/user/sessions/' + encodeURIComponent(id) + '/redeploy', { method:'POST' });
+        showSessionModal(`<div class="small">✅ ${esc(d.message)}</div><pre>${esc(JSON.stringify(d.deployConfig, null, 2))}</pre>`);
+        loadDashboard();
+        return;
+      }
+      if (act === 'getid') {
+        const d = await api('/api/user/sessions/' + encodeURIComponent(id) + '/session-id');
+        showSessionModal(`
+          <div class="small">Session ID (copy):</div>
+          <div class="code-big" style="font-size:18px">${esc(d.sessionId)}</div>
+          <div class="small">Expires: ${new Date(d.expiresAt).toLocaleString()}</div>
+          <div class="small" style="margin-top:8px">Deploy Config:</div>
+          <pre>${esc(JSON.stringify(d.deployConfig, null, 2))}</pre>
+        `);
+      }
+    } catch(e) {
+      alert('❌ ' + e.message);
+    }
+  }
+
+  function showSessionModal(html){
+    $('#sessModalBody').innerHTML = html;
+    $('#sessModal').classList.add('open');
+  }
+
+  // AUTH
+  $('#btnLogin').onclick = async () => {
+    const identifier = $('#loginId').value.trim();
+    const password = $('#loginPass').value;
+    $('#authMsg').textContent = 'Logging in...';
+    try {
+      const d = await api('/api/auth/login', { method:'POST', body: JSON.stringify({ identifier, password }) });
+      token = d.token; localStorage.setItem('sh_token', token);
+      currentUser = d.user;
+      $('#authMsg').textContent = '';
+      afterAuth();
+    } catch(e) { $('#authMsg').textContent = '❌ ' + e.message; }
+  };
+  $('#btnRegister').onclick = async () => {
+    const username = $('#regUser').value.trim();
+    const email = $('#regEmail').value.trim();
+    const phone = $('#regPhone').value.trim();
+    const password = $('#regPass').value;
+    $('#authMsg').textContent = 'Creating account...';
+    try {
+      const d = await api('/api/auth/register', { method:'POST', body: JSON.stringify({ username, email, phone, password }) });
+      token = d.token; localStorage.setItem('sh_token', token);
+      currentUser = d.user;
+      $('#authMsg').textContent = '';
+      afterAuth();
+    } catch(e) { $('#authMsg').textContent = '❌ ' + e.message; }
+  };
+  $('#btnLogout').onclick = () => {
+    token = ''; localStorage.removeItem('sh_token'); currentUser = null;
+    $('#navDash').style.display = 'none'; $('#navAdmin').style.display = 'none';
+    $('#navAuth').style.display = 'inline-flex';
+    showView('home');
+  };
+
+  function afterAuth(){
+    $('#navDash').style.display = 'inline-flex';
+    $('#navAuth').style.display = 'none';
+    if ((currentUser.email || '').toLowerCase() === ADMIN_EMAIL) {
+      $('#navAdmin').style.display = 'inline-flex';
+    } else {
+      $('#navAdmin').style.display = 'none';
+    }
+    showView('dashboard');
+    loadDashboard();
+  }
+
+  // ADMIN
+  $$('[data-atab]').forEach(b => b.onclick = () => {
+    $$('[data-atab]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    ['coins','users','bots','sessions','settings'].forEach(t => {
+      const el = $('#atab-' + t);
+      if (el) el.style.display = (t === b.dataset.atab) ? 'block' : 'none';
+    });
+  });
+
+  async function loadAdmin(){
+    if (!currentUser || (currentUser.email||'').toLowerCase() !== ADMIN_EMAIL) return;
+    try {
+      const d = await api('/api/admin/overview');
+      // Users table
+      const ut = $('#usersTable');
+      ut.innerHTML = '<tr><th>Username</th><th>Email</th><th>Coins</th><th>Role</th></tr>' +
+        d.users.map(u => `<tr><td>@${esc(u.username)}</td><td>${esc(u.email)}</td><td style="color:#f5d061;font-weight:800">${u.coins}</td><td>${esc(u.role)}</td></tr>`).join('');
+      // Bots admin
+      $('#botsAdminList').innerHTML = d.bots.map(b => `<div class="sess-card"><b>${esc(b.name)}</b> <span class="small">/${esc(b.slug)} • port ${b.port} • ${b.priceCoins} coins • TTL ${b.sessionTtlHours}h</span></div>`).join('');
+      // Sessions admin
+      $('#adminSessions').innerHTML = d.sessions.map(s => `
+        <div class="sess-card">
+          <div class="sess-top"><div><span class="sess-id">${esc(s.sessionId)}</span> <span class="small">@${esc(s.username||'')} • ${esc(s.botSlug)} • ${esc(s.phoneNumber)}</span></div>
+          <span class="badge ${s.status==='active'?'green':s.status==='expired'?'red':'amber'}">${esc(s.status)}</span></div>
+          <div class="small">Expires: ${new Date(s.expiresAt).toLocaleString()} • Followed: ${s.followedChannel?'✅':'⏳'}</div>
+          <div class="btn-row">
+            <button class="btn btn-green" onclick="window.__extend('${esc(s.sessionId)}',24)">+24h</button>
+            <button class="btn btn-dark" onclick="window.__extend('${esc(s.sessionId)}',72)">+72h</button>
+          </div>
+        </div>`).join('');
+      // Settings
+      if (d.settings) {
+        $('#stTtl').value = d.settings.sessionTtlHours;
+        $('#stSessionPrice').value = d.settings.sessionPriceCoins;
+        $('#stRedeployPrice').value = d.settings.redeployPriceCoins;
+        $('#stRenewPrice').value = d.settings.renewPriceCoins;
+      }
+    } catch(e) { console.error(e); }
+  }
+  window.__extend = async (sid, hours) => {
+    try {
+      await api('/api/admin/sessions/' + encodeURIComponent(sid) + '/extend', { method:'POST', body: JSON.stringify({ hours }) });
+      loadAdmin();
+    } catch(e) { alert(e.message); }
+  };
+  $('#btnAdminRefresh').onclick = loadAdmin;
+
+  $('#btnGift').onclick = async () => {
+    const username = $('#giftUser').value.trim();
+    const amount = Number($('#giftAmt').value);
+    const note = $('#giftNote').value.trim();
+    try {
+      const d = await api('/api/admin/gift-coins', { method:'POST', body: JSON.stringify({ username, amount, note }) });
+      $('#giftMsg').textContent = `✅ ${d.username} amepata ${d.amount} coins. New balance: ${d.coins}`;
+      loadAdmin();
+    } catch(e) { $('#giftMsg').textContent = '❌ ' + e.message; }
+  };
+
+  $('#btnSaveBot').onclick = async () => {
+    const payload = {
+      slug: $('#bSlug').value.trim(),
+      name: $('#bName').value.trim(),
+      description: $('#bDesc').value.trim(),
+      logo: $('#bLogo').value.trim(),
+      port: Number($('#bPort').value),
+      priceCoins: Number($('#bPrice').value || 0),
+      sessionTtlHours: Number($('#bTtl').value || 24)
+    };
+    try {
+      await api('/api/admin/bots', { method:'POST', body: JSON.stringify(payload) });
+      $('#botMsg').textContent = '✅ Bot saved: ' + payload.slug;
+      loadAdmin(); loadPublic();
+    } catch(e) { $('#botMsg').textContent = '❌ ' + e.message; }
+  };
+
+  $('#btnSaveSettings').onclick = async () => {
+    const payload = {
+      sessionTtlHours: Number($('#stTtl').value),
+      sessionPriceCoins: Number($('#stSessionPrice').value),
+      redeployPriceCoins: Number($('#stRedeployPrice').value),
+      renewPriceCoins: Number($('#stRenewPrice').value)
+    };
+    try {
+      await api('/api/admin/settings', { method:'PATCH', body: JSON.stringify(payload) });
+      $('#settingsMsg').textContent = '✅ Settings saved';
+    } catch(e) { $('#settingsMsg').textContent = '❌ ' + e.message; }
+  };
+
+  // BOOT
+  (async function boot(){
+    try {
+      await loadPublic();
+      if (token) {
+        try {
+          const me = await api('/api/auth/me');
+          currentUser = me.user;
+          afterAuth();
+          return;
+        } catch(e) { token=''; localStorage.removeItem('sh_token'); }
+      }
+      showView('home');
+    } catch(e) { console.error(e); }
+  })();
+})();
+</script>
+</body>
+</html>
