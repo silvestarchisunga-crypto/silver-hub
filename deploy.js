@@ -44,7 +44,7 @@ module.exports = function (app, ctx) {
       // Trigger worker restart/redeploy
       let workerMsg = 'worker not reachable (ignored)';
       try {
-        const r = await axios.post(`http://127.0.0.1:${s.botPort || 8000}/admin/restart`, { sessionId: s.sessionId, number: s.phoneNumber }, { timeout: 5000 });
+        const r = await axios.post(`(process.env.BOT_BASE_URL || `http://127.0.0.1:${s.botPort || 8000}`)/admin/restart`, { sessionId: s.sessionId, number: s.phoneNumber }, { timeout: 5000 });
         workerMsg = 'worker restarted';
       } catch (e) {}
 

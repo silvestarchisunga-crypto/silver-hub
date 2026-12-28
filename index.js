@@ -131,7 +131,7 @@ app.post('/api/user/pair', auth, async (req, res) => {
     for (const ep of ['/code', '/pair']) {
       for (const body of [{ number: digits }, { phone: digits }]) {
         try {
-          const r = await axios.post(`http://127.0.0.1:${bot.port}${ep}`, body, { timeout: 20000 });
+          const r = await axios.post(`(process.env.BOT_BASE_URL || `http://127.0.0.1:${bot.port}`)${ep}`, body, { timeout: 20000 });
           code = String(r.data?.code || r.data?.pairingCode || r.data?.pairCode || '').trim();
           if (code) break;
         } catch (e) {}
@@ -269,7 +269,7 @@ app.use((req, res, next) => {
     const slug = parts[2];
     return db.collection('bots').findOne({ slug, active: true }).then(bot => {
       if (!bot) return res.status(404).send('Bot not found');
-      const target = `http://127.0.0.1:${bot.port}`;
+      const target = `(process.env.BOT_BASE_URL || `http://127.0.0.1:${bot.port}`)`;
       return createProxyMiddleware({ target, changeOrigin: true, ws: true, pathRewrite: (p) => p.replace(new RegExp(`^/go/${slug}`), '') || '/' })(req, res, next);
     }).catch(next);
   }
